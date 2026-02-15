@@ -86,6 +86,55 @@ Join two RDKit molecules at labeled attachment points (`[*:N]`).
 
 **Returns:** Joined `Mol` object, or `None` on failure.
 
+### `get_heavy_atom_count(smiles)`
+
+Get the number of heavy (non-hydrogen) atoms from a SMILES string.
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|---|---|---|
+| `smiles` | `str` | SMILES string representing a molecule |
+
+**Returns:** `int` number of heavy atoms, or `None` if SMILES is invalid/empty.
+
+**Example:**
+```python
+from cdx_reader import get_heavy_atom_count
+
+get_heavy_atom_count("CCO")  # Returns 3 (ethanol: 2 carbons + 1 oxygen)
+get_heavy_atom_count("c1ccccc1")  # Returns 6 (benzene)
+```
+
+### `select_best_smiles(row, tolerance=1)`
+
+Select the best SMILES between original (`Ligand SMILES`) and CDX-derived (`smiles_cdx`) representations.
+
+**Priority logic:**
+1. If `smiles_source` is `table_chemistry_tag` → prefer `smiles_cdx`
+2. If heavy atom count difference is within tolerance → prefer `smiles_cdx`
+3. Otherwise → prefer original SMILES
+
+**Parameters:**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `row` | `dict` or `pd.Series` | required | Row containing `Ligand SMILES`, `smiles_cdx`, `Ligand InChI Key`, `inchi_key_cdx`, and optionally `smiles_source` |
+| `tolerance` | `int` | `1` | Maximum allowed difference in heavy atom count to prefer CDX |
+
+**Returns:** Tuple of `(best_smiles, best_inchi_key)`.
+
+**Example:**
+```python
+import pandas as pd
+from cdx_reader import select_best_smiles
+
+df = pd.read_csv("ligands.csv")
+results = df.apply(select_best_smiles, axis=1)
+df["best_smiles"] = [r[0] for r in results]
+df["best_inchi_key"] = [r[1] for r in results]
+```
+
 ## Supported Fragment Abbreviations
 
 <details>
