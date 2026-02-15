@@ -11,7 +11,7 @@ def get_heavy_atom_count(smiles):
         if mol is None:
             return None
         return mol.GetNumHeavyAtoms()
-    except:
+    except Exception:
         return None
 
 

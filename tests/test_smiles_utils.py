@@ -1,4 +1,3 @@
-import pytest
 from cdx_reader import get_heavy_atom_count, select_best_smiles
 
 
